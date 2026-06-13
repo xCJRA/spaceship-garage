@@ -18,6 +18,8 @@ $filters = [
 ];
 
 $result      = $controller->getAll($_SESSION['user_id'], $filters);
+$deleted = isset($_GET['deleted']);
+$error   = isset($_GET['error']);
 $spaceships  = $result['data'];
 ?>
 <!DOCTYPE html>
@@ -316,6 +318,31 @@ $spaceships  = $result['data'];
     </nav>
 
     <main>
+        <?php if ($deleted): ?>
+            <div style="
+                background: rgba(74,222,128,0.1);
+                border: 1px solid #4ade80;
+                border-radius: 4px;
+                color: #4ade80;
+                font-size: 12px;
+                padding: 10px 16px;
+                margin-bottom: 20px;
+                font-family: 'Courier New', monospace;
+            ">✓ Nave eliminada correctamente.</div>
+        <?php endif; ?>
+
+        <?php if ($error): ?>
+            <div style="
+                background: rgba(239,68,68,0.1);
+                border: 1px solid #ef4444;
+                border-radius: 4px;
+                color: #ef4444;
+                font-size: 12px;
+                padding: 10px 16px;
+                margin-bottom: 20px;
+                font-family: 'Courier New', monospace;
+            ">⚠ No se pudo eliminar la nave.</div>
+        <?php endif; ?>
         <div class="page-header">
             <div>
                 <h1>// Mis naves espaciales</h1>
@@ -403,7 +430,25 @@ $spaceships  = $result['data'];
                                 <span><strong>Precio:</strong> $<?= number_format($ship['price'], 2) ?> MXN</span>
                             </div>
                         </div>
-                        <div class="card-footer">Ver detalles →</div>
+                        <div class="card-footer">
+                            Ver detalles →
+                            <form method="POST" action="delete-spaceship.php"
+                                onsubmit="return confirm('¿Eliminar ' + '<?= htmlspecialchars(addslashes($ship['name'])) ?>' + '? Esta acción no se puede deshacer.')"
+                                style="display:inline; float:right;">
+                                <input type="hidden" name="id" value="<?= $ship['id'] ?>">
+                                <button type="submit" style="
+                                    background: none;
+                                    border: none;
+                                    color: #ef4444;
+                                    font-family: 'Courier New', monospace;
+                                    font-size: 10px;
+                                    cursor: pointer;
+                                    text-transform: uppercase;
+                                    letter-spacing: 1px;
+                                    padding: 0;
+                                ">✕ Eliminar</button>
+                            </form>
+                        </div>
                     </a>
                 <?php endforeach; ?>
             </div>

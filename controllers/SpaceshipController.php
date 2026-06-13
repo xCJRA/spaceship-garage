@@ -190,4 +190,34 @@ class SpaceshipController {
             return ['success' => false, 'error' => 'Error al actualizar la nave.'];
         }
     }
+
+    // Eliminar una nave
+    public function delete(int $id, int $user_id): array {
+        try {
+            // Verificar que la nave existe y pertenece al usuario
+            $check = $this->getById($id, $user_id);
+            if (!$check['success']) {
+                return $check;
+            }
+
+            // Si tiene foto, eliminarla del servidor
+            if (!empty($check['data']['photo'])) {
+                $photoPath = __DIR__ . '/../uploads/' . $check['data']['photo'];
+                if (file_exists($photoPath)) {
+                    unlink($photoPath);
+                }
+            }
+
+            $stmt = $this->db->prepare(
+                'DELETE FROM spaceships WHERE id = :id AND user_id = :user_id'
+            );
+            $stmt->execute(['id' => $id, 'user_id' => $user_id]);
+
+            return ['success' => true];
+
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            return ['success' => false, 'error' => 'Error al eliminar la nave.'];
+        }
+    }
 }
