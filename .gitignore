@@ -1,0 +1,10 @@
+# Dependencias y configuración local
+uploads/*
+!uploads/.htaccess
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Logs de PHP
+*.log
